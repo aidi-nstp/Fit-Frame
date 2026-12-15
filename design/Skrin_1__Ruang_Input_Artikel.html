@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="ms" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitFrame — Ruang Input Artikel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ab8d5a42c705bed1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B82F6',
+        'on-primary': '#001A42',
+        'primary-hover': '#4D8EFF',
+        'secondary': '#10B981',
+        'on-secondary': '#002113',
+        'secondary-hover': '#26C289',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#F1F5F9',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#065F46',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'dark-surface': '#0F172A',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#283044',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#3F465C',
+        'dark-outline-variant': '#283044',
+        'dark-primary-container': '#002E6A',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-secondary-container': '#003824',
+        'dark-on-secondary-container': '#6FFBBE',
+        'dark-error-container': '#690005',
+        'dark-on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Commissioner"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Crimson+Pro:wght@600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- SCREEN 1: RUANG INPUT ARTIKEL -->
+  <div id="screen-input" class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface">
+    <!-- Top Bar -->
+    <header class="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center px-3 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-on-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkRu46bmunxyuRc7i4XHHdo7UM9eud5q4Ox1z0G8FAckrNij89eSUfppohmOMua_j8lpulBxGk3rWXmeXrk7y-0fk8AkujF0Szq9_A88vuSapkQvaYglrfzmWkQhvlBHxS8Zcz_trEEgPLkPPkACG2qhrrBqHv_fmGT_6AycmVCR8fHsbBTvqxCnAohlh3kj6H3PqCEMEOpuxoanW_fsFw4IAbgxs5lFBudo0AUvkM23UKNKZLx8EFZg" alt="New Straits Times Press (NSTP)" class="h-10 w-auto object-contain" data-stitch-original-src="e488ce9a0c90352f===../../uploads/new_straits_times_press_-ntsp-_logo-aed987.png">
+          </div>
+          <span class="w-px h-7 bg-light-outline dark:bg-dark-outline" aria-hidden="true"></span>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_column</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">FitFrame</span>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi utama" class="flex items-center gap-gutter-xs">
+          <a href="../ruang-input-artikel/RuangInputArtikel.html" aria-current="page" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Utama</span>
+          </a>
+          <a href="../sejarah-olahan/SejarahOlahan.html" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sejarah</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Theme Switcher (Light / Dark) -->
+          <div role="group" aria-label="Pilihan tema" class="inline-flex items-center p-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+            <button id="theme-light" type="button" aria-label="Mod Cerah" aria-pressed="false" class="theme-btn inline-flex items-center justify-center px-2.5 py-1 rounded-sm bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+            </button>
+            <button id="theme-dark" type="button" aria-label="Mod Gelap" aria-pressed="true" class="theme-btn inline-flex items-center justify-center px-2.5 py-1 rounded-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+            </button>
+          </div>
+
+          <!-- Language Switcher (BM / EN) -->
+          <div role="group" aria-label="Pilihan bahasa" class="inline-flex items-center p-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+            <button id="lang-bm" type="button" aria-pressed="true" class="lang-btn px-3 py-1 rounded-sm bg-primary text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="label-md" class="font-label text-label-md">BM</span>
+            </button>
+            <button id="lang-en" type="button" aria-pressed="false" class="lang-btn px-3 py-1 rounded-sm bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span data-design-text-token="label-md" class="font-label text-label-md">EN</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Center Workspace -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-page-margin py-section flex flex-col justify-center gap-gutter-lg">
+      <!-- Heading -->
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 id="input-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+          Tampal artikel anda untuk diolah mengikut had frame
+        </h1>
+      </div>
+
+      <!-- Article Input Card -->
+      <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="relative flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-primary/70 transition-colors duration-state-change overflow-hidden">
+        <label for="article-textarea" class="sr-only">Teks artikel berita</label>
+        <textarea id="article-textarea" rows="14" class="w-full resize-none bg-transparent border-0 p-gutter-lg text-light-on-surface dark:text-dark-on-surface font-body text-body-lg placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:ring-0 focus:outline-none" placeholder="Tampal teks artikel berita di sini...">Kuala Lumpur Perluas Rangkaian Bas Elektrik Menjelang 2027
+
+KUALA LUMPUR — Kementerian Pengangkutan hari ini mengumumkan pelan fasa kedua untuk memperluas rangkaian bas elektrik di seluruh Lembah Klang menjelang suku keempat tahun 2027, sebagai langkah strategik mengurangkan kebergantungan kepada kenderaan berkuasa diesel serta menurunkan pelepasan karbon di pusat bandar raya.
+
+Menteri Pengangkutan berkata sebanyak 350 unit bas elektrik baharu akan ditempatkan secara berperingkat di 28 laluan utama yang mempunyai kadar penumpang tertinggi, termasuk koridor Jalan Pahang, Jalan Klang Lama, Cheras, dan laluan penyambung ke stesen Transit Aliran Massa (MRT) serta Transit Aliran Ringan (LRT).
+
+Menurut beliau, projek bernilai RM480 juta itu turut merangkumi pembinaan enam depoh pengecasan pantas berkapasiti tinggi di kawasan strategik sekitar ibu kota. Setiap depoh mampu mengecas sehingga 40 buah bas secara serentak dalam tempoh kurang daripada 45 minit menggunakan teknologi pengecasan pantas arus terus.
+
+&#34;Peralihan kepada bas elektrik bukan sekadar langkah kelestarian alam sekitar, malah meningkatkan keselesaan penumpang harian dengan perjalanan yang lebih senyap, lancar, dan menepati jadual waktu,&#34; katanya pada sidang akhbar selepas mempengerusikan mesyuarat jawatankuasa pengangkutan awam bandar di sini hari ini.
+
+Berdasarkan rekod operasi semasa, penggunaan bas elektrik di laluan perintis sejak tahun lalu berjaya mengurangkan kos penyelenggaraan sebanyak 22 peratus berbanding bas diesel konvensional, di samping mencatatkan peningkatan jumlah penumpang harian sebanyak 18 peratus.
+
+Pihak pengendali pengangkutan awam turut akan memperkenalkan sistem pemantauan bateri masa nyata yang disepadukan dengan pusat kawalan trafik berpusat bagi memastikan kekerapan perjalanan setiap 10 minit pada waktu puncak dapat dikekalkan tanpa gangguan teknikal.
+
+Selain itu, program latihan semula sedang giat dijalankan bagi melatih lebih 600 pemandu dan juruteknik tempatan dalam pengendalian kenderaan elektrik voltan tinggi serta penyelenggaraan sistem kuasa bateri moden.</textarea>
+
+        <!-- Bottom-right word counter -->
+        <div class="flex items-center justify-end px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <span id="input-word-count" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            Asal: 1,480 perkataan
+          </span>
+        </div>
+      </section>
+
+      <!-- Target Word Count Selector & Primary Action -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <span id="target-section-label" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+            Pilih Sasaran Patah Perkataan
+          </span>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- Preset Target Options + Custom Input -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <!-- COMPONENT: chip-filter-selected -->
+              <button data-target="1000" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="target-chip inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-primary text-on-primary border border-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">1,000 perkataan</span>
+              </button>
+
+              <!-- COMPONENT: chip-filter -->
+              <button data-target="2000" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="target-chip inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">2,000 perkataan</span>
+              </button>
+
+              <!-- COMPONENT: chip-filter -->
+              <button data-target="3000" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="target-chip inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">3,000 perkataan</span>
+              </button>
+
+              <!-- Custom Input: Lain-lain -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="inline-flex items-center gap-gutter-sm ml-2">
+                <span id="custom-target-label" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Lain-lain</span>
+                <input id="custom-target-input" type="number" inputmode="numeric" min="100" max="10000" placeholder="cth. 800" class="w-28 px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant font-mono text-mono-md tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button id="btn-olah-artikel" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span id="btn-olah-label" data-design-text-token="label-lg" class="font-label text-label-lg">Olah Artikel</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SCREEN 2 (INTERACTIVE TARGET WHEN CLICKING "Olah Artikel") -->
+  <div id="screen-review" hidden class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface">
+    <header class="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center px-3 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-on-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkRu46bmunxyuRc7i4XHHdo7UM9eud5q4Ox1z0G8FAckrNij89eSUfppohmOMua_j8lpulBxGk3rWXmeXrk7y-0fk8AkujF0Szq9_A88vuSapkQvaYglrfzmWkQhvlBHxS8Zcz_trEEgPLkPPkACG2qhrrBqHv_fmGT_6AycmVCR8fHsbBTvqxCnAohlh3kj6H3PqCEMEOpuxoanW_fsFw4IAbgxs5lFBudo0AUvkM23UKNKZLx8EFZg" alt="New Straits Times Press (NSTP)" class="h-10 w-auto object-contain" data-stitch-original-src="e488ce9a0c90352f===../../uploads/new_straits_times_press_-ntsp-_logo-aed987.png">
+          </div>
+          <span class="w-px h-7 bg-light-outline dark:bg-dark-outline" aria-hidden="true"></span>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_column</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">FitFrame</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span id="review-target-indicator" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-primary/30">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">Sasaran: 1,000 perkataan</span>
+          </span>
+
+          <button id="btn-artikel-baharu" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Artikel Baharu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-page-margin pt-gutter-lg pb-24 grid grid-cols-2 gap-gutter-lg items-stretch">
+      <!-- Left Column -->
+      <section class="flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <header class="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Artikel Asal</h2>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1,480 perkataan</span>
+        </header>
+        <div class="flex-1 p-6 overflow-y-auto max-h-[560px] flex flex-col gap-gutter-md">
+          <h3 data-design-text-token="headline-md" class="font-display text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            Kuala Lumpur Perluas Rangkaian Bas Elektrik Menjelang 2027
+          </h3>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            KUALA LUMPUR — Kementerian Pengangkutan hari ini mengumumkan pelan fasa kedua untuk memperluas rangkaian bas elektrik di seluruh Lembah Klang menjelang suku keempat tahun 2027, sebagai langkah strategik mengurangkan kebergantungan kepada kenderaan berkuasa diesel serta menurunkan pelepasan karbon di pusat bandar raya.
+          </p>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            Menteri Pengangkutan berkata sebanyak 350 unit bas elektrik baharu akan ditempatkan secara berperingkat di 28 laluan utama yang mempunyai kadar penumpang tertinggi, termasuk koridor Jalan Pahang, Jalan Klang Lama, Cheras, dan laluan penyambung ke stesen Transit Aliran Massa (MRT) serta Transit Aliran Ringan (LRT).
+          </p>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            Menurut beliau, projek bernilai RM480 juta itu turut merangkumi pembinaan enam depoh pengecasan pantas berkapasiti tinggi di kawasan strategik sekitar ibu kota. Setiap depoh mampu mengecas sehingga 40 buah bas secara serentak dalam tempoh kurang daripada 45 minit menggunakan teknologi pengecasan pantas arus terus.
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Column -->
+      <section class="flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <header class="flex items-center justify-between px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Hasil Olahan</h2>
+          <span id="review-fit-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-secondary/30">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">995 / 1,000 perkataan • Muat Frame</span>
+          </span>
+        </header>
+        <div id="edited-article-content" contenteditable="true" class="flex-1 p-6 overflow-y-auto max-h-[480px] flex flex-col gap-gutter-md focus:outline-none">
+          <h3 data-design-text-token="headline-md" class="font-display text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            KL Perluas Rangkaian Bas Elektrik Menjelang 2027
+          </h3>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            KUALA LUMPUR — Kementerian Pengangkutan melancarkan pelan fasa kedua melibatkan 350 unit bas elektrik baharu di Lembah Klang menjelang suku keempat 2027 bagi mengurangkan pelepasan karbon bandar.
+          </p>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            Bas tersebut akan beroperasi di 28 laluan berkeperluan tinggi termasuk koridor Jalan Pahang, Cheras, dan laluan penyambung MRT serta LRT, disokong oleh enam depoh pengecasan pantas bernilai RM480 juta.
+          </p>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">
+            Operasi perintis terdahulu merekodkan penjimatan kos penyelenggaraan sebanyak 22 peratus dan peningkatan penumpang harian sebanyak 18 peratus, dengan kekerapan waktu puncak setiap 10 minit.
+          </p>
+        </div>
+        <footer class="flex items-center justify-end gap-gutter-sm px-6 py-4 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <button id="btn-olah-semula" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Olah Semula</span>
+          </button>
+          <button id="btn-salin-teks" data-component-id="button-primary-success" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-secondary text-on-secondary hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Salin Teks</span>
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="copy-toast" hidden role="status" aria-live="polite" data-component-id="toast-success" data-component-type="toast" data-component-variant="success" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-gutter-sm px-4 py-3 rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-secondary/40 text-light-on-surface dark:text-dark-on-surface shadow-lg">
+      <span class="material-symbols-outlined text-[20px] text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Teks berjaya disalin. Sedia ditampal ke layout.</span>
+      <button id="btn-close-toast" type="button" aria-label="Tutup notifikasi" class="ml-2 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const chips = document.querySelectorAll('.target-chip');
+      const customInput = document.getElementById('custom-target-input');
+      const btnOlah = document.getElementById('btn-olah-artikel');
+      const btnBaharu = document.getElementById('btn-artikel-baharu');
+      const screenInput = document.getElementById('screen-input');
+      const screenReview = document.getElementById('screen-review');
+      const reviewTarget = document.getElementById('review-target-indicator');
+      const btnSalin = document.getElementById('btn-salin-teks');
+      const copyToast = document.getElementById('copy-toast');
+      const btnCloseToast = document.getElementById('btn-close-toast');
+      const btnLangBm = document.getElementById('lang-bm');
+      const btnLangEn = document.getElementById('lang-en');
+      const inputHeading = document.getElementById('input-heading');
+      const articleTextarea = document.getElementById('article-textarea');
+      const inputWordCount = document.getElementById('input-word-count');
+      const targetSectionLabel = document.getElementById('target-section-label');
+      const customTargetLabel = document.getElementById('custom-target-label');
+      const btnOlahLabel = document.getElementById('btn-olah-label');
+      let selectedTarget = 1000;
+      let currentLang = 'ms';
+
+      const i18n = {
+        ms: {
+          heading: 'Tampal artikel anda untuk diolah mengikut had frame',
+          placeholder: 'Tampal teks artikel berita di sini...',
+          wordCountPrefix: 'Asal: 1,480 perkataan',
+          targetLabel: 'Pilih Sasaran Patah Perkataan',
+          unit: 'perkataan',
+          customLabel: 'Lain-lain',
+          customPlaceholder: 'cth. 800',
+          submitLabel: 'Olah Artikel',
+          reviewTargetPrefix: 'Sasaran: '
+        },
+        en: {
+          heading: 'Paste your article to edit to fit your frame limit',
+          placeholder: 'Paste news article text here...',
+          wordCountPrefix: 'Original: 1,480 words',
+          targetLabel: 'Select Target Word Count',
+          unit: 'words',
+          customLabel: 'Custom',
+          customPlaceholder: 'e.g. 800',
+          submitLabel: 'Fit Article',
+          reviewTargetPrefix: 'Target: '
+        }
+      };
+
+      function setLanguage(lang) {
+        currentLang = lang;
+        const copy = i18n[lang];
+        const isBm = lang === 'ms';
+
+        btnLangBm.setAttribute('aria-pressed', isBm ? 'true' : 'false');
+        btnLangEn.setAttribute('aria-pressed', isBm ? 'false' : 'true');
+
+        if (isBm) {
+          btnLangBm.classList.add('bg-primary', 'text-on-primary');
+          btnLangBm.classList.remove('bg-transparent', 'text-light-on-surface-variant dark:text-dark-on-surface-variant', 'hover:text-light-on-surface dark:hover:text-dark-on-surface');
+          btnLangEn.classList.remove('bg-primary', 'text-on-primary');
+          btnLangEn.classList.add('bg-transparent', 'text-light-on-surface-variant dark:text-dark-on-surface-variant', 'hover:text-light-on-surface dark:hover:text-dark-on-surface');
+        } else {
+          btnLangEn.classList.add('bg-primary', 'text-on-primary');
+          btnLangEn.classList.remove('bg-transparent', 'text-light-on-surface-variant dark:text-dark-on-surface-variant', 'hover:text-light-on-surface dark:hover:text-dark-on-surface');
+          btnLangBm.classList.remove('bg-primary', 'text-on-primary');
+          btnLangBm.classList.add('bg-transparent', 'text-light-on-surface-variant dark:text-dark-on-surface-variant', 'hover:text-light-on-surface dark:hover:text-dark-on-surface');
+        }
+
+        inputHeading.textContent = copy.heading;
+        articleTextarea.placeholder = copy.placeholder;
+        inputWordCount.textContent = copy.wordCountPrefix;
+        targetSectionLabel.textContent = copy.targetLabel;
+        customTargetLabel.textContent = copy.customLabel;
+        customInput.placeholder = copy.customPlaceholder;
+        btnOlahLabel.textContent = copy.submitLabel;
+
+        chips.forEach((btn) => {
+          const val = parseInt(btn.getAttribute('data-target'), 10).toLocaleString('en-US');
+          btn.querySelector('span').textContent = val + ' ' + copy.unit;
+        });
+      }
+
+      btnLangBm.addEventListener('click', () => setLanguage('ms'));
+      btnLangEn.addEventListener('click', () => setLanguage('en'));
+
+      function setChipActive(activeBtn) {
+        chips.forEach((btn) => {
+          const isActive = btn === activeBtn;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          if (isActive) {
+            btn.classList.remove('bg-light-surface-container dark:bg-dark-surface-container', 'text-light-on-surface dark:text-dark-on-surface', 'border-light-outline dark:border-dark-outline', 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high');
+            btn.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+            btn.classList.add('bg-light-surface-container dark:bg-dark-surface-container', 'text-light-on-surface dark:text-dark-on-surface', 'border-light-outline dark:border-dark-outline', 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high');
+          }
+        });
+      }
+
+      chips.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTarget = parseInt(btn.getAttribute('data-target'), 10);
+          customInput.value = '';
+          setChipActive(btn);
+        });
+      });
+
+      customInput.addEventListener('input', () => {
+        const val = parseInt(customInput.value, 10);
+        if (!isNaN(val) && val > 0) {
+          selectedTarget = val;
+          setChipActive(null);
+        }
+      });
+
+      btnOlah.addEventListener('click', () => {
+        const copy = i18n[currentLang];
+        const formatted = selectedTarget.toLocaleString('en-US');
+        reviewTarget.querySelector('span').textContent = copy.reviewTargetPrefix + formatted + ' ' + copy.unit;
+        screenInput.hidden = true;
+        screenReview.hidden = false;
+      });
+
+      btnBaharu.addEventListener('click', () => {
+        screenReview.hidden = true;
+        screenInput.hidden = false;
+      });
+
+      btnSalin.addEventListener('click', () => {
+        const text = document.getElementById('edited-article-content').innerText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        copyToast.hidden = false;
+      });
+
+      btnCloseToast.addEventListener('click', () => {
+        copyToast.hidden = true;
+      });
+
+      const btnThemeLight = document.getElementById('theme-light');
+      const btnThemeDark = document.getElementById('theme-dark');
+      function setTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        btnThemeDark.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btnThemeLight.setAttribute('aria-pressed', isDark ? 'false' : 'true');
+        if (isDark) {
+          btnThemeDark.classList.add('bg-primary', 'text-on-primary');
+          btnThemeDark.classList.remove('bg-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          btnThemeLight.classList.remove('bg-primary', 'text-on-primary');
+          btnThemeLight.classList.add('bg-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+        } else {
+          btnThemeLight.classList.add('bg-primary', 'text-on-primary');
+          btnThemeLight.classList.remove('bg-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          btnThemeDark.classList.remove('bg-primary', 'text-on-primary');
+          btnThemeDark.classList.add('bg-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+        }
+      }
+      btnThemeLight.addEventListener('click', () => setTheme('light'));
+      btnThemeDark.addEventListener('click', () => setTheme('dark'));
+    })();
+  </script>
+
+
+</body></html>

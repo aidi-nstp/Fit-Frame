@@ -1,0 +1,8 @@
+{
+  "name": "FitFrame",
+  "description": "NSTP editorial article fitter that adapts news articles to exact newspaper layout frame word limits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
