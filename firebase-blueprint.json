@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated FitFrame editor profile and UI preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Display name from Google account."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the user."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["ms", "en"],
+          "description": "Preferred interface language."
+        },
+        "preferredTheme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Preferred color theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "preferredLang", "preferredTheme", "createdAt", "updatedAt"]
+    },
+    "ArticleEdit": {
+      "title": "ArticleEdit",
+      "description": "An editorial article fit session stored in user history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the article owner."
+        },
+        "desk": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Newsroom desk label."
+        },
+        "originalText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000,
+          "description": "Original article body text (excluding title)."
+        },
+        "originalHeadline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Original headline or auto-generated headline."
+        },
+        "originalParagraphs": {
+          "type": "array",
+          "description": "Original body paragraphs."
+        },
+        "originalWordCount": {
+          "type": "integer",
+          "description": "Original body word count (excluding title)."
+        },
+        "editedHeadline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Edited or auto-generated headline."
+        },
+        "editedParagraphs": {
+          "type": "array",
+          "description": "Edited body paragraphs."
+        },
+        "editedWordCount": {
+          "type": "integer",
+          "description": "Edited body word count (excluding title)."
+        },
+        "targetWords": {
+          "type": "integer",
+          "description": "Target word limit for the body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["fit", "over"],
+          "description": "Whether editedWordCount fits within targetWords."
+        },
+        "userProvidedTitle": {
+          "type": "boolean",
+          "description": "Whether the user supplied the original headline."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "desk",
+        "originalText",
+        "originalHeadline",
+        "originalParagraphs",
+        "originalWordCount",
+        "editedHeadline",
+        "editedParagraphs",
+        "editedWordCount",
+        "targetWords",
+        "status",
+        "userProvidedTitle",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores authenticated FitFrame user profile and preferences."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticleEdit" },
+      "description": "Stores fitted news articles owned by individual authenticated users."
+    }
+  }
+}

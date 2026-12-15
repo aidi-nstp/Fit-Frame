@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { HistoryScreen } from './components/HistoryScreen';
 import { InputScreen } from './components/InputScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -13,6 +14,16 @@ import {
   formatArticleToText,
   parseBodyParagraphs,
 } from './data/seedData';
+import {
+  createArticleRecord,
+  deleteArticleRecord,
+  ensureUserProfile,
+  seedSampleArticlesForUser,
+  subscribeUserArticles,
+  updateArticleRecord,
+  updateUserPreferences,
+} from './firebase/articleService';
+import { auth, googleProvider } from './firebase/config';
 import { I18N } from './i18n';
 import type {
   ArticleStructure,
@@ -27,6 +38,7 @@ import type {
 const STORAGE_THEME_KEY = 'fitframe_theme';
 const STORAGE_LANG_KEY = 'fitframe_lang';
 const STORAGE_HISTORY_KEY = 'fitframe_history_v1';
+const EDIT_SYNC_DEBOUNCE_MS = 1500;
 
 interface FitArticleApiResponse {
   headline: string;
@@ -97,9 +109,29 @@ export default function App() {
   const [toastVisible, setToastVisible] = useState<boolean>(false);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all');
   const [historyRecords, setHistoryRecords] = useState<HistoryRecord[]>(loadInitialHistory);
+  const [cloudRecords, setCloudRecords] = useState<HistoryRecord[]>([]);
   const [reviewSession, setReviewSession] = useState<ReviewSession | null>(null);
 
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(false);
+  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [isSeedingSamples, setIsSeedingSamples] = useState<boolean>(false);
+
+  const langRef = useRef<Language>(lang);
+  const themeRef = useRef<ThemeMode>(theme);
+  const editSyncTimerRef = useRef<number | null>(null);
+
+  langRef.current = lang;
+  themeRef.current = theme;
+
   const copy = I18N[lang];
+
+  const clearPendingEditSync = useCallback(() => {
+    if (editSyncTimerRef.current !== null) {
+      window.clearTimeout(editSyncTimerRef.current);
+      editSyncTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -119,6 +151,96 @@ export default function App() {
       // Ignore
     }
   }, [historyRecords]);
+
+  useEffect(() => {
+    let unsubscribeArticles: (() => void) | null = null;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
+      if (unsubscribeArticles) {
+        unsubscribeArticles();
+        unsubscribeArticles = null;
+      }
+
+      setUser(currentUser);
+      setAuthReady(true);
+
+      if (!currentUser) {
+        setCloudRecords([]);
+        return;
+      }
+
+      unsubscribeArticles = subscribeUserArticles(currentUser.uid, (records) => {
+        setCloudRecords(records);
+      });
+
+      try {
+        const prefs = await ensureUserProfile(currentUser, langRef.current, themeRef.current);
+        if (prefs) {
+          setLang(prefs.preferredLang);
+          setTheme(prefs.preferredTheme);
+        }
+      } catch (err) {
+        console.error('Failed to sync user profile:', err);
+      }
+    });
+
+    return () => {
+      clearPendingEditSync();
+      if (unsubscribeArticles) {
+        unsubscribeArticles();
+      }
+      unsubscribeAuth();
+    };
+  }, [clearPendingEditSync]);
+
+  const handleSignIn = useCallback(async () => {
+    setErrorMessage(null);
+    setIsSigningIn(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setErrorMessage(err instanceof Error ? err.message : 'Sign-in failed.');
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    clearPendingEditSync();
+    setErrorMessage(null);
+    try {
+      await signOut(auth);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Sign-out failed.');
+    }
+  }, [clearPendingEditSync]);
+
+  const handleChangeTheme = useCallback(
+    (nextTheme: ThemeMode) => {
+      setTheme(nextTheme);
+      if (user) {
+        void updateUserPreferences(user.uid, langRef.current, nextTheme).catch((err) => {
+          console.error('Failed to update theme preference:', err);
+        });
+      }
+    },
+    [user]
+  );
+
+  const handleChangeLang = useCallback(
+    (nextLang: Language) => {
+      setLang(nextLang);
+      if (user) {
+        void updateUserPreferences(user.uid, nextLang, themeRef.current).catch((err) => {
+          console.error('Failed to update language preference:', err);
+        });
+      }
+    },
+    [user]
+  );
 
   const copyToClipboard = useCallback(async (text: string) => {
     try {
@@ -234,8 +356,15 @@ export default function App() {
         status: result.editedWordCount <= result.targetWords ? 'fit' : 'over',
       };
 
+      clearPendingEditSync();
       setReviewSession(newSession);
-      setHistoryRecords((prev) => [newRecord, ...prev]);
+      if (user) {
+        void createArticleRecord(user.uid, newRecord, userProvidedTitle).catch((err) => {
+          console.error('Failed to save article to Firestore:', err);
+        });
+      } else {
+        setHistoryRecords((prev) => [newRecord, ...prev]);
+      }
       setScreen('review');
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Ralat rangkaian.');
@@ -270,20 +399,35 @@ export default function App() {
         desk: result.desk,
       };
 
+      clearPendingEditSync();
       setReviewSession(updatedSession);
-      setHistoryRecords((prev) =>
-        prev.map((rec) =>
-          rec.id === reviewSession.id
-            ? {
-                ...rec,
-                editedHeadline: result.headline,
-                editedParagraphs: result.paragraphs,
-                editedWordCount: result.editedWordCount,
-                status: result.editedWordCount <= reviewSession.targetWords ? 'fit' : 'over',
-              }
-            : rec
-        )
-      );
+
+      if (user) {
+        void updateArticleRecord(
+          reviewSession.id,
+          result.headline,
+          result.paragraphs,
+          result.editedWordCount,
+          reviewSession.targetWords,
+          result.desk
+        ).catch((err) => {
+          console.error('Failed to update regenerated article in Firestore:', err);
+        });
+      } else {
+        setHistoryRecords((prev) =>
+          prev.map((rec) =>
+            rec.id === reviewSession.id
+              ? {
+                  ...rec,
+                  editedHeadline: result.headline,
+                  editedParagraphs: result.paragraphs,
+                  editedWordCount: result.editedWordCount,
+                  status: result.editedWordCount <= reviewSession.targetWords ? 'fit' : 'over',
+                }
+              : rec
+          )
+        );
+      }
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Ralat rangkaian.');
     } finally {
@@ -302,29 +446,63 @@ export default function App() {
         };
       });
 
-      setHistoryRecords((prev) => {
-        if (!reviewSession) return prev;
-        return prev.map((rec) =>
-          rec.id === reviewSession.id
-            ? {
-                ...rec,
-                editedHeadline: edited.headline,
-                editedParagraphs: edited.paragraphs,
-                editedWordCount: wordCount,
-                status: wordCount <= rec.targetWords ? 'fit' : 'over',
-              }
-            : rec
+      if (!reviewSession) return;
+
+      if (user) {
+        const hasNonEmptyParagraph = edited.paragraphs.some((p) => p.trim().length > 0);
+        if (!hasNonEmptyParagraph) return;
+
+        const targetId = reviewSession.id;
+        const targetLimit = reviewSession.targetWords;
+        const desk = reviewSession.desk;
+
+        clearPendingEditSync();
+        editSyncTimerRef.current = window.setTimeout(() => {
+          editSyncTimerRef.current = null;
+          void updateArticleRecord(
+            targetId,
+            edited.headline,
+            edited.paragraphs,
+            wordCount,
+            targetLimit,
+            desk
+          ).catch((err) => {
+            console.error('Failed to sync article edits to Firestore:', err);
+          });
+        }, EDIT_SYNC_DEBOUNCE_MS);
+      } else {
+        setHistoryRecords((prev) =>
+          prev.map((rec) =>
+            rec.id === reviewSession.id
+              ? {
+                  ...rec,
+                  editedHeadline: edited.headline,
+                  editedParagraphs: edited.paragraphs,
+                  editedWordCount: wordCount,
+                  status: wordCount <= rec.targetWords ? 'fit' : 'over',
+                }
+              : rec
+          )
         );
-      });
+      }
     },
-    [reviewSession]
+    [reviewSession, user, clearPendingEditSync]
   );
 
   const handleNewArticle = () => {
+    clearPendingEditSync();
     setErrorMessage(null);
     setArticleTitle('');
     setArticleText('');
     setScreen('input');
+  };
+
+  const handleClearInput = () => {
+    setErrorMessage(null);
+    setArticleTitle('');
+    setArticleText('');
+    setCustomTargetValue('');
+    setTargetWords(500);
   };
 
   const handleNavigate = (nextScreen: Screen) => {
@@ -333,6 +511,7 @@ export default function App() {
   };
 
   const handleOpenHistoryRecord = (record: HistoryRecord) => {
+    clearPendingEditSync();
     setErrorMessage(null);
     const session: ReviewSession = {
       id: record.id,
@@ -364,6 +543,40 @@ export default function App() {
     copyToClipboard(text);
   };
 
+  const handleDeleteRecord = useCallback(
+    async (id: string) => {
+      if (reviewSession?.id === id) {
+        clearPendingEditSync();
+        setReviewSession(null);
+      }
+
+      if (user) {
+        try {
+          await deleteArticleRecord(id);
+        } catch (err) {
+          console.error('Failed to delete article from Firestore:', err);
+        }
+      } else {
+        setHistoryRecords((prev) => prev.filter((rec) => rec.id !== id));
+      }
+    },
+    [user, reviewSession, clearPendingEditSync]
+  );
+
+  const handleSeedSamples = useCallback(async () => {
+    if (!user || isSeedingSamples) return;
+    setIsSeedingSamples(true);
+    try {
+      await seedSampleArticlesForUser(user.uid);
+    } catch (err) {
+      console.error('Failed to seed NSTP samples:', err);
+    } finally {
+      setIsSeedingSamples(false);
+    }
+  }, [user, isSeedingSamples]);
+
+  const displayedRecords = user ? cloudRecords : historyRecords;
+
   return (
     <div className="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
       <TopBar
@@ -372,10 +585,16 @@ export default function App() {
         theme={theme}
         copy={copy}
         targetWords={reviewSession?.targetWords}
+        userEmail={user?.email ?? null}
+        userName={user?.displayName ?? null}
+        authReady={authReady}
+        isSigningIn={isSigningIn}
         onNavigate={handleNavigate}
-        onChangeTheme={setTheme}
-        onChangeLang={setLang}
+        onChangeTheme={handleChangeTheme}
+        onChangeLang={handleChangeLang}
         onNewArticle={handleNewArticle}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
       />
 
       {screen === 'input' && (
@@ -402,6 +621,7 @@ export default function App() {
             }
             setErrorMessage(null);
           }}
+          onClear={handleClearInput}
           onSubmit={handleFitArticle}
         />
       )}
@@ -420,13 +640,18 @@ export default function App() {
 
       {screen === 'history' && (
         <HistoryScreen
-          records={historyRecords}
+          records={displayedRecords}
           filter={historyFilter}
           lang={lang}
           copy={copy}
+          isSignedIn={Boolean(user)}
+          isSeedingSamples={isSeedingSamples}
           onChangeFilter={setHistoryFilter}
           onCopyRecord={handleCopyRecord}
           onOpenRecord={handleOpenHistoryRecord}
+          onDeleteRecord={handleDeleteRecord}
+          onSeedSamples={handleSeedSamples}
+          onStartNew={handleNewArticle}
         />
       )}
 

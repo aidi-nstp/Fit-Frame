@@ -25,6 +25,7 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
   onCopyEdited,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>('edited');
 
   useEffect(() => {
@@ -40,11 +41,24 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
     });
   }, [session.id, session.revisionId]);
 
+  useEffect(() => {
+    const syncTitleHeight = () => {
+      const el = titleRef.current;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+
+    syncTitleHeight();
+    window.addEventListener('resize', syncTitleHeight);
+    return () => window.removeEventListener('resize', syncTitleHeight);
+  }, [session.edited.headline, session.id, session.revisionId, mobileTab]);
+
   const handleTitleChange = (nextHeadline: string) => {
-    // Title edits do not affect body word count
+    // Title edits do not affect body word count; keep headline as single wrapped paragraph
     onUpdateEdited(
       {
-        headline: nextHeadline,
+        headline: nextHeadline.replace(/[\r\n]+/g, ' '),
         paragraphs: session.edited.paragraphs,
       },
       session.editedWordCount
@@ -156,9 +170,9 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
         <section
           className={`${
             mobileTab === 'original' ? 'flex' : 'hidden lg:flex'
-          } flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden`}
+          } flex-col lg:h-[640px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden`}
         >
-          <header className="flex items-center justify-between gap-gutter-sm px-4 sm:px-6 py-3 sm:py-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <header className="min-h-[56px] sm:min-h-[64px] shrink-0 flex items-center justify-between gap-gutter-sm px-4 sm:px-6 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
             <h1 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
               {copy.originalColTitle}
             </h1>
@@ -167,7 +181,7 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
             </span>
           </header>
 
-          <div className="flex-1 p-4 sm:p-6 overflow-y-auto max-h-[60vh] lg:max-h-[560px] flex flex-col gap-gutter-md">
+          <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto max-h-[60vh] lg:max-h-none flex flex-col gap-gutter-md">
             {session.original.headline && (
               <h2 className="font-display text-headline-md text-light-on-surface dark:text-dark-on-surface text-balance">
                 {session.original.headline}
@@ -188,9 +202,9 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
         <section
           className={`${
             mobileTab === 'edited' ? 'flex' : 'hidden lg:flex'
-          } flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden`}
+          } flex-col lg:h-[640px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden`}
         >
-          <header className="flex flex-wrap items-center justify-between gap-gutter-sm px-4 sm:px-6 py-3 sm:py-4 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <header className="min-h-[56px] sm:min-h-[64px] shrink-0 flex flex-wrap items-center justify-between gap-gutter-sm px-4 sm:px-6 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
             <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
               {copy.editedColTitle}
             </h2>
@@ -217,28 +231,32 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
             </span>
           </header>
 
-          {/* Editable Title (Excluded from Body Word Count) */}
-          <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <input
-              type="text"
+          {/* Editable Title + Summarized News Body (Matching Original Article Layout) */}
+          <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto max-h-[60vh] lg:max-h-none flex flex-col gap-gutter-md">
+            <textarea
+              ref={titleRef}
+              rows={1}
               value={session.edited.headline}
               onChange={(e) => handleTitleChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  editorRef.current?.focus();
+                }
+              }}
               disabled={isRegenerating}
               placeholder={copy.editedTitlePlaceholder}
               aria-label={copy.editedTitlePlaceholder}
-              className="w-full bg-transparent border-0 p-0 font-display text-headline-md text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant/70 dark:placeholder-dark-on-surface-variant/70 focus:ring-0 focus:outline-none disabled:opacity-50"
+              className="w-full shrink-0 resize-none overflow-hidden bg-transparent border-0 p-0 font-display text-headline-md text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant/70 dark:placeholder-dark-on-surface-variant/70 focus:ring-0 focus:outline-none disabled:opacity-50"
             />
-          </div>
 
-          {/* Editable Summarized News Body (Word-Counted) */}
-          <div className="relative flex-1 flex flex-col">
             <div
               ref={editorRef}
               contentEditable={!isRegenerating}
               suppressContentEditableWarning
               onInput={handleEditorInput}
               aria-label={copy.editableAriaLabel}
-              className={`flex-1 p-4 sm:p-6 overflow-y-auto max-h-[50vh] lg:max-h-[420px] flex flex-col gap-gutter-md focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 ${
+              className={`flex-1 flex flex-col gap-gutter-md rounded-sm focus:outline-none focus:ring-1 focus:ring-primary/40 ${
                 isRegenerating ? 'opacity-50 pointer-events-none' : ''
               }`}
             />

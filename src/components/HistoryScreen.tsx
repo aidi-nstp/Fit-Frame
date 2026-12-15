@@ -7,9 +7,14 @@ interface HistoryScreenProps {
   filter: HistoryFilter;
   lang: Language;
   copy: AppCopy;
+  isSignedIn: boolean;
+  isSeedingSamples: boolean;
   onChangeFilter: (filter: HistoryFilter) => void;
   onCopyRecord: (record: HistoryRecord) => void;
   onOpenRecord: (record: HistoryRecord) => void;
+  onDeleteRecord: (id: string) => void;
+  onSeedSamples: () => void;
+  onStartNew: () => void;
 }
 
 export const HistoryScreen: React.FC<HistoryScreenProps> = ({
@@ -17,9 +22,14 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
   filter,
   lang,
   copy,
+  isSignedIn,
+  isSeedingSamples,
   onChangeFilter,
   onCopyRecord,
   onOpenRecord,
+  onDeleteRecord,
+  onSeedSamples,
+  onStartNew,
 }) => {
   const fitCount = records.filter((r) => r.status === 'fit').length;
   const overCount = records.filter((r) => r.status === 'over').length;
@@ -34,6 +44,8 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
     { key: 'fit', label: copy.filterFit, count: fitCount },
     { key: 'over', label: copy.filterOver, count: overCount },
   ];
+
+  const isCloudEmpty = isSignedIn && records.length === 0;
 
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-page-margin pt-5 sm:pt-section pb-24 flex flex-col gap-gutter-md sm:gap-gutter-lg">
@@ -75,7 +87,45 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 
       {/* History List Card */}
       <section className="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
-        {filteredRecords.length === 0 ? (
+        {isCloudEmpty ? (
+          <div className="px-6 py-12 text-center flex flex-col items-center gap-gutter-sm">
+            <span
+              className="material-symbols-outlined text-[28px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              aria-hidden="true"
+            >
+              cloud_done
+            </span>
+            <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+              {copy.emptyCloudHistoryTitle}
+            </p>
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
+              {copy.emptyCloudHistorySubtitle}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-gutter-sm pt-2">
+              <button
+                type="button"
+                onClick={onStartNew}
+                className="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary/90 transition-colors duration-state-change cursor-pointer whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  add
+                </span>
+                <span className="font-label text-label-lg">{copy.newArticleBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onSeedSamples}
+                disabled={isSeedingSamples}
+                className="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high disabled:opacity-60 transition-colors duration-state-change cursor-pointer whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  library_add
+                </span>
+                <span className="font-label text-label-md">{copy.seedSamplesBtn}</span>
+              </button>
+            </div>
+          </div>
+        ) : filteredRecords.length === 0 ? (
           <div className="px-6 py-12 text-center flex flex-col items-center gap-gutter-xs">
             <span
               className="material-symbols-outlined text-[28px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
@@ -155,16 +205,27 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-end pt-1">
+                    <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => onCopyRecord(record)}
-                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change cursor-pointer"
+                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                           content_copy
                         </span>
                         <span className="font-label text-label-md">{copy.copyBtn}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteRecord(record.id)}
+                        aria-label={copy.deleteBtn}
+                        title={copy.deleteBtn}
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-error hover:border-error/50 transition-colors duration-state-change cursor-pointer shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                          delete
+                        </span>
                       </button>
                     </div>
                   </article>
@@ -268,16 +329,29 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">
-                          <button
-                            type="button"
-                            onClick={() => onCopyRecord(record)}
-                            className="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                              content_copy
-                            </span>
-                            <span className="font-label text-label-md">{copy.copyBtn}</span>
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-gutter-xs">
+                            <button
+                              type="button"
+                              onClick={() => onCopyRecord(record)}
+                              className="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                content_copy
+                              </span>
+                              <span className="font-label text-label-md">{copy.copyBtn}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteRecord(record.id)}
+                              aria-label={copy.deleteBtn}
+                              title={copy.deleteBtn}
+                              className="inline-flex items-center justify-center p-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-error hover:border-error/50 transition-colors duration-state-change cursor-pointer shrink-0"
+                            >
+                              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                delete
+                              </span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

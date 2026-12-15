@@ -18,6 +18,7 @@ export interface AppCopy {
   targetLabel: string;
   customLabel: string;
   customPlaceholder: string;
+  clearBtn: string;
   submitBtn: string;
   processingBtn: string;
   // Screen 2
@@ -44,6 +45,12 @@ export interface AppCopy {
   thActions: string;
   emptyHistoryTitle: string;
   emptyHistorySubtitle: string;
+  emptyCloudHistoryTitle: string;
+  emptyCloudHistorySubtitle: string;
+  seedSamplesBtn: string;
+  deleteBtn: string;
+  signInBtn: string;
+  signOutBtn: string;
   openInReviewLabel: string;
   // Toast & errors
   toastCopied: string;
@@ -70,6 +77,7 @@ export const I18N: Record<Language, AppCopy> = {
     targetLabel: 'Pilih Sasaran Patah Perkataan',
     customLabel: 'Lain-lain',
     customPlaceholder: 'cth. 800',
+    clearBtn: 'Kosongkan',
     submitBtn: 'Olah Artikel',
     processingBtn: 'Sedang Mengolah...',
     targetBadgePrefix: 'Sasaran:',
@@ -94,6 +102,12 @@ export const I18N: Record<Language, AppCopy> = {
     thActions: 'Tindakan',
     emptyHistoryTitle: 'Tiada rekod untuk penapis ini',
     emptyHistorySubtitle: 'Cuba pilih penapis status lain atau olah artikel baharu.',
+    emptyCloudHistoryTitle: 'Belum ada artikel dalam sejarah awan anda',
+    emptyCloudHistorySubtitle: 'Olah artikel baharu untuk menyimpannya ke Firestore atau muat contoh NSTP.',
+    seedSamplesBtn: 'Muat 5 Contoh NSTP',
+    deleteBtn: 'Padam',
+    signInBtn: 'Log Masuk',
+    signOutBtn: 'Keluar',
     openInReviewLabel: 'Buka dalam semakan',
     toastCopied: 'Teks berjaya disalin. Sedia ditampal ke layout.',
     toastCloseLabel: 'Tutup notifikasi',
@@ -117,6 +131,7 @@ export const I18N: Record<Language, AppCopy> = {
     targetLabel: 'Select Target Word Count',
     customLabel: 'Custom',
     customPlaceholder: 'e.g. 800',
+    clearBtn: 'Clear',
     submitBtn: 'Fit Article',
     processingBtn: 'Fitting Article...',
     targetBadgePrefix: 'Target:',
@@ -141,6 +156,12 @@ export const I18N: Record<Language, AppCopy> = {
     thActions: 'Actions',
     emptyHistoryTitle: 'No records match this filter',
     emptyHistorySubtitle: 'Try selecting another status filter or fitting a new article.',
+    emptyCloudHistoryTitle: 'No saved articles in your cloud history yet',
+    emptyCloudHistorySubtitle: 'Fit an article to save it to Firestore, or load the NSTP sample set.',
+    seedSamplesBtn: 'Load 5 NSTP Samples',
+    deleteBtn: 'Delete',
+    signInBtn: 'Sign In',
+    signOutBtn: 'Sign Out',
     openInReviewLabel: 'Open in review',
     toastCopied: 'Text copied. Ready to paste into layout.',
     toastCloseLabel: 'Close notification',

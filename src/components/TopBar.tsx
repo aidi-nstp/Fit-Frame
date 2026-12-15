@@ -9,10 +9,16 @@ interface TopBarProps {
   theme: ThemeMode;
   copy: AppCopy;
   targetWords?: number;
+  userEmail?: string | null;
+  userName?: string | null;
+  authReady?: boolean;
+  isSigningIn?: boolean;
   onNavigate: (screen: Screen) => void;
   onChangeTheme: (theme: ThemeMode) => void;
   onChangeLang: (lang: Language) => void;
   onNewArticle: () => void;
+  onSignIn?: () => void;
+  onSignOut?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -21,19 +27,28 @@ export const TopBar: React.FC<TopBarProps> = ({
   theme,
   copy,
   targetWords,
+  userEmail,
+  userName,
+  authReady = true,
+  isSigningIn = false,
   onNavigate,
   onChangeTheme,
   onChangeLang,
   onNewArticle,
+  onSignIn,
+  onSignOut,
 }) => {
   const [logoFailed, setLogoFailed] = useState(false);
   const containerWidth = screen === 'review' ? 'max-w-7xl' : 'max-w-6xl';
+  const shortUserLabel = userName?.trim()
+    ? userName.trim().split(/\s+/)[0]
+    : userEmail?.split('@')[0] ?? '';
 
   return (
-    <header className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-4 sm:px-page-margin py-3 sm:py-gutter-md">
+    <header className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-3 sm:px-page-margin py-3 sm:py-gutter-md">
       <div className={`${containerWidth} mx-auto flex items-center justify-between gap-2 sm:gap-gutter-md`}>
         {/* Left: NSTP Logo + Divider + FitFrame Mark */}
-        <div className="flex items-center gap-2.5 sm:gap-gutter-md min-w-0">
+        <div className="flex items-center gap-2 sm:gap-gutter-md min-w-0">
           <button
             type="button"
             onClick={() => onNavigate('input')}
@@ -112,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         </nav>
 
-        {/* Right: Theme Switcher, Language Switcher, Desktop Contextual Status / Action */}
+        {/* Right: Theme Switcher, Language Switcher, Auth Control, Desktop Contextual Status / Action */}
         <div className="flex items-center gap-1.5 sm:gap-gutter-sm shrink-0">
           {/* Theme Switcher */}
           <div
@@ -162,7 +177,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={lang === 'ms'}
               onClick={() => onChangeLang('ms')}
-              className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 rounded-sm transition-colors duration-state-change ease-state-change cursor-pointer ${
+              className={`min-h-[36px] sm:min-h-0 px-2 sm:px-3 py-1 rounded-sm transition-colors duration-state-change ease-state-change cursor-pointer ${
                 lang === 'ms'
                   ? 'bg-primary text-on-primary'
                   : 'bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -174,7 +189,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               aria-pressed={lang === 'en'}
               onClick={() => onChangeLang('en')}
-              className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1 rounded-sm transition-colors duration-state-change ease-state-change cursor-pointer ${
+              className={`min-h-[36px] sm:min-h-0 px-2 sm:px-3 py-1 rounded-sm transition-colors duration-state-change ease-state-change cursor-pointer ${
                 lang === 'en'
                   ? 'bg-primary text-on-primary'
                   : 'bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
@@ -183,6 +198,45 @@ export const TopBar: React.FC<TopBarProps> = ({
               <span className="font-label text-label-md">EN</span>
             </button>
           </div>
+
+          {/* Firebase Google Auth Control */}
+          {authReady && (
+            userEmail ? (
+              <div className="inline-flex items-center gap-1.5 shrink-0">
+                <span
+                  title={userEmail}
+                  className="hidden xl:inline-block max-w-[110px] truncate font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                >
+                  {shortUserLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label={copy.signOutBtn}
+                  title={`${copy.signOutBtn} (${userEmail})`}
+                  className="inline-flex items-center justify-center gap-gutter-xs min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 px-2 sm:px-3 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    logout
+                  </span>
+                  <span className="hidden sm:inline font-label text-label-md">{copy.signOutBtn}</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isSigningIn}
+                aria-label={copy.signInBtn}
+                className="inline-flex items-center justify-center gap-gutter-xs min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 px-2.5 sm:px-3 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high disabled:opacity-60 transition-colors duration-state-change cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  login
+                </span>
+                <span className="hidden sm:inline font-label text-label-md">{copy.signInBtn}</span>
+              </button>
+            )
+          )}
 
           {screen === 'review' && typeof targetWords === 'number' && (
             <span
