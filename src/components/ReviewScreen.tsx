@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AppCopy } from '../i18n';
 import type { ArticleStructure, ReviewSession } from '../types';
-import { countWords, parseArticleText } from '../data/seedData';
+import { countWords, parseBodyParagraphs } from '../data/seedData';
 
 interface ReviewScreenProps {
   session: ReviewSession;
@@ -32,12 +32,6 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
     if (!el) return;
 
     el.innerHTML = '';
-    if (session.edited.headline) {
-      const h3 = document.createElement('h3');
-      h3.className = 'font-display text-headline-md text-light-on-surface dark:text-dark-on-surface text-balance';
-      h3.textContent = session.edited.headline;
-      el.appendChild(h3);
-    }
     session.edited.paragraphs.forEach((paragraph) => {
       const p = document.createElement('p');
       p.className = 'font-body text-body-md sm:text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty';
@@ -46,21 +40,39 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
     });
   }, [session.id, session.revisionId]);
 
+  const handleTitleChange = (nextHeadline: string) => {
+    // Title edits do not affect body word count
+    onUpdateEdited(
+      {
+        headline: nextHeadline,
+        paragraphs: session.edited.paragraphs,
+      },
+      session.editedWordCount
+    );
+  };
+
   const handleEditorInput = () => {
     const el = editorRef.current;
     if (!el) return;
     const raw = el.innerText;
-    const parsed = parseArticleText(raw);
+    const paragraphs = parseBodyParagraphs(raw);
     const words = countWords(raw);
-    onUpdateEdited(parsed, words);
+    onUpdateEdited(
+      {
+        headline: session.edited.headline,
+        paragraphs,
+      },
+      words
+    );
   };
 
   const handleCopyClick = () => {
     const el = editorRef.current;
-    const text = el
+    const bodyText = el
       ? el.innerText.trim()
-      : [session.edited.headline, ...session.edited.paragraphs].filter(Boolean).join('\n\n');
-    onCopyEdited(text);
+      : session.edited.paragraphs.filter(Boolean).join('\n\n');
+    const fullText = [session.edited.headline.trim(), bodyText].filter(Boolean).join('\n\n');
+    onCopyEdited(fullText);
   };
 
   const isFit = session.editedWordCount <= session.targetWords;
@@ -205,7 +217,20 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
             </span>
           </header>
 
-          {/* Editable Summarized News Text */}
+          {/* Editable Title (Excluded from Body Word Count) */}
+          <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <input
+              type="text"
+              value={session.edited.headline}
+              onChange={(e) => handleTitleChange(e.target.value)}
+              disabled={isRegenerating}
+              placeholder={copy.editedTitlePlaceholder}
+              aria-label={copy.editedTitlePlaceholder}
+              className="w-full bg-transparent border-0 p-0 font-display text-headline-md text-light-on-surface dark:text-dark-on-surface placeholder-light-on-surface-variant/70 dark:placeholder-dark-on-surface-variant/70 focus:ring-0 focus:outline-none disabled:opacity-50"
+            />
+          </div>
+
+          {/* Editable Summarized News Body (Word-Counted) */}
           <div className="relative flex-1 flex flex-col">
             <div
               ref={editorRef}
@@ -213,7 +238,7 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
               suppressContentEditableWarning
               onInput={handleEditorInput}
               aria-label={copy.editableAriaLabel}
-              className={`flex-1 p-4 sm:p-6 overflow-y-auto max-h-[55vh] lg:max-h-[480px] flex flex-col gap-gutter-md focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 ${
+              className={`flex-1 p-4 sm:p-6 overflow-y-auto max-h-[50vh] lg:max-h-[420px] flex flex-col gap-gutter-md focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary/50 ${
                 isRegenerating ? 'opacity-50 pointer-events-none' : ''
               }`}
             />

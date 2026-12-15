@@ -3,12 +3,14 @@ import type { AppCopy } from '../i18n';
 import { countWords } from '../data/seedData';
 
 interface InputScreenProps {
+  articleTitle: string;
   articleText: string;
   targetWords: number;
   customTargetValue: string;
   isSubmitting: boolean;
   errorMessage: string | null;
   copy: AppCopy;
+  onChangeTitle: (value: string) => void;
   onChangeArticle: (value: string) => void;
   onSelectPreset: (target: number) => void;
   onChangeCustomTarget: (value: string) => void;
@@ -18,17 +20,20 @@ interface InputScreenProps {
 const PRESETS = [500, 750, 1000];
 
 export const InputScreen: React.FC<InputScreenProps> = ({
+  articleTitle,
   articleText,
   targetWords,
   customTargetValue,
   isSubmitting,
   errorMessage,
   copy,
+  onChangeTitle,
   onChangeArticle,
   onSelectPreset,
   onChangeCustomTarget,
   onSubmit,
 }) => {
+  // Title is intentionally excluded from the article word count
   const wordCount = countWords(articleText);
   const isCustomActive = customTargetValue.trim() !== '';
 
@@ -41,28 +46,49 @@ export const InputScreen: React.FC<InputScreenProps> = ({
         </h1>
       </div>
 
-      {/* Article Input Card */}
-      <section className="relative flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-primary/70 transition-colors duration-state-change overflow-hidden">
-        <label htmlFor="article-textarea" className="sr-only">
-          {copy.inputPlaceholder}
-        </label>
-        <textarea
-          id="article-textarea"
-          rows={10}
-          value={articleText}
-          onChange={(e) => onChangeArticle(e.target.value)}
-          disabled={isSubmitting}
-          placeholder={copy.inputPlaceholder}
-          className="w-full min-h-[220px] sm:min-h-[360px] resize-y sm:resize-none bg-transparent border-0 p-4 sm:p-gutter-lg text-light-on-surface dark:text-dark-on-surface font-body text-body-md sm:text-body-lg placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:ring-0 focus:outline-none disabled:opacity-60"
-        />
+      <div className="flex flex-col gap-gutter-md">
+        {/* Title Input Window (Excluded from Word Count) */}
+        <section className="flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-primary/70 transition-colors duration-state-change overflow-hidden">
+          <label
+            htmlFor="article-title-input"
+            className="px-4 sm:px-gutter-lg pt-3 pb-1 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            {copy.titleLabel}
+          </label>
+          <input
+            id="article-title-input"
+            type="text"
+            value={articleTitle}
+            onChange={(e) => onChangeTitle(e.target.value)}
+            disabled={isSubmitting}
+            placeholder={copy.titlePlaceholder}
+            className="w-full bg-transparent border-0 px-4 sm:px-gutter-lg pb-3.5 pt-1 text-light-on-surface dark:text-dark-on-surface font-display text-headline-md placeholder-light-on-surface-variant/70 dark:placeholder-dark-on-surface-variant/70 focus:ring-0 focus:outline-none disabled:opacity-60"
+          />
+        </section>
 
-        {/* Bottom-right word counter */}
-        <div className="flex items-center justify-end px-4 sm:px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
-          <span className="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-            {copy.originalPrefix} {wordCount.toLocaleString('en-US')} {copy.unitWords}
-          </span>
-        </div>
-      </section>
+        {/* Article Body Input Card */}
+        <section className="relative flex flex-col rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-primary/70 transition-colors duration-state-change overflow-hidden">
+          <label htmlFor="article-textarea" className="sr-only">
+            {copy.inputPlaceholder}
+          </label>
+          <textarea
+            id="article-textarea"
+            rows={10}
+            value={articleText}
+            onChange={(e) => onChangeArticle(e.target.value)}
+            disabled={isSubmitting}
+            placeholder={copy.inputPlaceholder}
+            className="w-full min-h-[200px] sm:min-h-[320px] resize-y sm:resize-none bg-transparent border-0 p-4 sm:p-gutter-lg text-light-on-surface dark:text-dark-on-surface font-body text-body-md sm:text-body-lg placeholder-light-on-surface-variant dark:placeholder-dark-on-surface-variant focus:ring-0 focus:outline-none disabled:opacity-60"
+          />
+
+          {/* Bottom-right body word counter */}
+          <div className="flex items-center justify-end px-4 sm:px-gutter-lg py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+            <span className="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              {copy.originalPrefix} {wordCount.toLocaleString('en-US')} {copy.unitWords}
+            </span>
+          </div>
+        </section>
+      </div>
 
       {errorMessage && (
         <div

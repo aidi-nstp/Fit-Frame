@@ -10,6 +10,8 @@ export interface AppCopy {
   newArticleBtn: string;
   // Screen 1
   inputHeading: string;
+  titleLabel: string;
+  titlePlaceholder: string;
   inputPlaceholder: string;
   originalPrefix: string;
   unitWords: string;
@@ -22,6 +24,7 @@ export interface AppCopy {
   targetBadgePrefix: string;
   originalColTitle: string;
   editedColTitle: string;
+  editedTitlePlaceholder: string;
   statusFitLabel: string;
   statusOverLabel: string;
   reeditBtn: string;
@@ -59,7 +62,9 @@ export const I18N: Record<Language, AppCopy> = {
     themeDarkLabel: 'Mod Gelap',
     newArticleBtn: 'Artikel Baharu',
     inputHeading: 'Tampal artikel anda untuk diolah mengikut had frame',
-    inputPlaceholder: 'Tampal teks artikel berita di sini...',
+    titleLabel: 'Tajuk Artikel (Pilihan — tidak dikira dalam had perkataan)',
+    titlePlaceholder: 'Masukkan tajuk artikel, atau biarkan kosong untuk dijana automatik...',
+    inputPlaceholder: 'Tampal teks isi artikel berita di sini...',
     originalPrefix: 'Asal:',
     unitWords: 'perkataan',
     targetLabel: 'Pilih Sasaran Patah Perkataan',
@@ -70,12 +75,13 @@ export const I18N: Record<Language, AppCopy> = {
     targetBadgePrefix: 'Sasaran:',
     originalColTitle: 'Artikel Asal',
     editedColTitle: 'Hasil Olahan',
+    editedTitlePlaceholder: 'Tajuk artikel...',
     statusFitLabel: 'Muat Frame',
     statusOverLabel: 'Melebihi Had',
     reeditBtn: 'Olah Semula',
     reeditingBtn: 'Mengolah Semula...',
     copyBtn: 'Salin Teks',
-    editableAriaLabel: 'Teks hasil olahan yang boleh disunting',
+    editableAriaLabel: 'Teks isi hasil olahan yang boleh disunting',
     historyTitle: 'Sejarah Olahan',
     historySubtitle: 'Rekod artikel yang telah diolah mengikut had frame susun atur surat khabar.',
     filterAll: 'Semua',
@@ -91,7 +97,7 @@ export const I18N: Record<Language, AppCopy> = {
     openInReviewLabel: 'Buka dalam semakan',
     toastCopied: 'Teks berjaya disalin. Sedia ditampal ke layout.',
     toastCloseLabel: 'Tutup notifikasi',
-    errorEmptyArticle: 'Sila tampal teks artikel berita sebelum mengolah.',
+    errorEmptyArticle: 'Sila tampal teks isi artikel berita sebelum mengolah.',
     errorInvalidTarget: 'Sila masukkan sasaran patah perkataan antara 30 hingga 20,000.',
   },
   en: {
@@ -103,7 +109,9 @@ export const I18N: Record<Language, AppCopy> = {
     themeDarkLabel: 'Dark Mode',
     newArticleBtn: 'New Article',
     inputHeading: 'Paste your article to edit to fit your frame limit',
-    inputPlaceholder: 'Paste news article text here...',
+    titleLabel: 'Article Title (Optional — excluded from word count)',
+    titlePlaceholder: 'Enter article title, or leave blank to auto-generate...',
+    inputPlaceholder: 'Paste news article body text here...',
     originalPrefix: 'Original:',
     unitWords: 'words',
     targetLabel: 'Select Target Word Count',
@@ -114,12 +122,13 @@ export const I18N: Record<Language, AppCopy> = {
     targetBadgePrefix: 'Target:',
     originalColTitle: 'Original Article',
     editedColTitle: 'Edited Result',
+    editedTitlePlaceholder: 'Article title...',
     statusFitLabel: 'Fits Frame',
     statusOverLabel: 'Over Limit',
     reeditBtn: 'Re-edit',
     reeditingBtn: 'Re-editing...',
     copyBtn: 'Copy Text',
-    editableAriaLabel: 'Editable summarized news text',
+    editableAriaLabel: 'Editable summarized news body text',
     historyTitle: 'Edit History',
     historySubtitle: 'Archive of articles trimmed to fit newspaper layout frame word limits.',
     filterAll: 'All',
@@ -135,7 +144,7 @@ export const I18N: Record<Language, AppCopy> = {
     openInReviewLabel: 'Open in review',
     toastCopied: 'Text copied. Ready to paste into layout.',
     toastCloseLabel: 'Close notification',
-    errorEmptyArticle: 'Please paste your news article text before fitting.',
+    errorEmptyArticle: 'Please paste your news article body text before fitting.',
     errorInvalidTarget: 'Please enter a target word count between 30 and 20,000.',
   },
 };

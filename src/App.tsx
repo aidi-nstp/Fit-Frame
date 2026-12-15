@@ -6,11 +6,12 @@ import { ReviewScreen } from './components/ReviewScreen';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import {
-  DEFAULT_SAMPLE_ARTICLE,
+  DEFAULT_SAMPLE_BODY,
+  DEFAULT_SAMPLE_TITLE,
   SEED_HISTORY_RECORDS,
   countWords,
   formatArticleToText,
-  parseArticleText,
+  parseBodyParagraphs,
 } from './data/seedData';
 import { I18N } from './i18n';
 import type {
@@ -86,7 +87,8 @@ export default function App() {
   });
 
   const [screen, setScreen] = useState<Screen>('input');
-  const [articleText, setArticleText] = useState<string>(DEFAULT_SAMPLE_ARTICLE);
+  const [articleTitle, setArticleTitle] = useState<string>(DEFAULT_SAMPLE_TITLE);
+  const [articleText, setArticleText] = useState<string>(DEFAULT_SAMPLE_BODY);
   const [targetWords, setTargetWords] = useState<number>(500);
   const [customTargetValue, setCustomTargetValue] = useState<string>('');
   const [isFitting, setIsFitting] = useState<boolean>(false);
@@ -139,6 +141,7 @@ export default function App() {
   }, []);
 
   const callFitApi = async (params: {
+    title: string;
     text: string;
     target: number;
     isRegenerate?: boolean;
@@ -148,6 +151,7 @@ export default function App() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        articleTitle: params.title,
         articleText: params.text,
         targetWords: params.target,
         uiLang: lang,
@@ -165,8 +169,10 @@ export default function App() {
 
   const handleFitArticle = async () => {
     setErrorMessage(null);
-    const trimmed = articleText.trim();
-    if (!trimmed) {
+    const trimmedBody = articleText.trim();
+    const trimmedTitle = articleTitle.trim();
+
+    if (!trimmedBody) {
       setErrorMessage(copy.errorEmptyArticle);
       return;
     }
@@ -184,17 +190,23 @@ export default function App() {
 
     try {
       const result = await callFitApi({
-        text: trimmed,
+        title: trimmedTitle,
+        text: trimmedBody,
         target: effectiveTarget,
       });
 
-      const originalParsed = parseArticleText(trimmed);
+      const originalParagraphs = parseBodyParagraphs(trimmedBody);
+      const userProvidedTitle = trimmedTitle.length > 0;
       const sessionId = `article-${Date.now()}`;
       const newSession: ReviewSession = {
         id: sessionId,
         revisionId: 1,
-        originalText: trimmed,
-        original: originalParsed,
+        userProvidedTitle,
+        originalText: trimmedBody,
+        original: {
+          headline: trimmedTitle,
+          paragraphs: originalParagraphs,
+        },
         originalWordCount: result.originalWordCount,
         edited: {
           headline: result.headline,
@@ -211,9 +223,9 @@ export default function App() {
         createdAtLabelMs: labels.ms,
         createdAtLabelEn: labels.en,
         desk: result.desk,
-        originalText: trimmed,
-        originalHeadline: originalParsed.headline,
-        originalParagraphs: originalParsed.paragraphs,
+        originalText: trimmedBody,
+        originalHeadline: trimmedTitle || result.headline,
+        originalParagraphs,
         originalWordCount: result.originalWordCount,
         editedHeadline: result.headline,
         editedParagraphs: result.paragraphs,
@@ -238,8 +250,9 @@ export default function App() {
     setIsRegenerating(true);
 
     try {
-      const previousAttempt = formatArticleToText(reviewSession.edited);
+      const previousAttempt = reviewSession.edited.paragraphs.filter(Boolean).join('\n\n');
       const result = await callFitApi({
+        title: reviewSession.userProvidedTitle ? reviewSession.edited.headline : '',
         text: reviewSession.originalText,
         target: reviewSession.targetWords,
         isRegenerate: true,
@@ -309,6 +322,7 @@ export default function App() {
 
   const handleNewArticle = () => {
     setErrorMessage(null);
+    setArticleTitle('');
     setArticleText('');
     setScreen('input');
   };
@@ -323,6 +337,7 @@ export default function App() {
     const session: ReviewSession = {
       id: record.id,
       revisionId: 1,
+      userProvidedTitle: Boolean(record.originalHeadline),
       originalText: record.originalText,
       original: {
         headline: record.originalHeadline,
@@ -365,12 +380,14 @@ export default function App() {
 
       {screen === 'input' && (
         <InputScreen
+          articleTitle={articleTitle}
           articleText={articleText}
           targetWords={targetWords}
           customTargetValue={customTargetValue}
           isSubmitting={isFitting}
           errorMessage={errorMessage}
           copy={copy}
+          onChangeTitle={setArticleTitle}
           onChangeArticle={setArticleText}
           onSelectPreset={(val) => {
             setCustomTargetValue('');

@@ -16,6 +16,7 @@ export interface ArticleStructure {
 export interface ReviewSession {
   id: string;
   revisionId: number;
+  userProvidedTitle: boolean;
   originalText: string;
   original: ArticleStructure;
   originalWordCount: number;
