@@ -49,9 +49,12 @@ export const InputScreen: React.FC<InputScreenProps> = ({
     <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-page-margin pt-5 sm:py-section pb-24 sm:pb-section flex flex-col justify-start sm:justify-center gap-gutter-md sm:gap-gutter-lg">
       {/* Heading */}
       <div className="flex flex-col gap-gutter-xs">
-        <h1 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
-          {copy.inputHeading}
+        <h1 className="font-display text-[32px] leading-[38px] sm:text-[42px] sm:leading-[48px] font-bold tracking-tight text-primary text-balance">
+          Fit Text To Frame
         </h1>
+        <p className="font-headline text-title-md sm:text-headline-md font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+          {copy.inputHeading}
+        </p>
       </div>
 
       <div className="flex flex-col gap-gutter-md">
