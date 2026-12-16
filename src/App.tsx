@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import { HistoryScreen } from './components/HistoryScreen';
 import { InputScreen } from './components/InputScreen';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { NewspaperBackdrop } from './components/NewspaperBackdrop';
 import { ReviewScreen } from './components/ReviewScreen';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
@@ -576,24 +577,30 @@ export default function App() {
   const displayedRecords = user ? cloudRecords : historyRecords;
 
   return (
-    <div className="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
-      <TopBar
-        screen={screen}
-        lang={lang}
-        theme={theme}
-        copy={copy}
-        targetWords={reviewSession?.targetWords}
-        userEmail={user?.email ?? null}
-        userName={user?.displayName ?? null}
-        authReady={authReady}
-        isSigningIn={isSigningIn}
-        onNavigate={handleNavigate}
-        onChangeTheme={handleChangeTheme}
-        onChangeLang={handleChangeLang}
-        onNewArticle={handleNewArticle}
-        onSignIn={handleSignIn}
-        onSignOut={handleSignOut}
-      />
+    <div className="relative min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
+      <NewspaperBackdrop lang={lang} />
+
+      <div className="relative z-20">
+        <TopBar
+          screen={screen}
+          lang={lang}
+          theme={theme}
+          copy={copy}
+          targetWords={reviewSession?.targetWords}
+          userEmail={user?.email ?? null}
+          userName={user?.displayName ?? null}
+          authReady={authReady}
+          isSigningIn={isSigningIn}
+          onNavigate={handleNavigate}
+          onChangeTheme={handleChangeTheme}
+          onChangeLang={handleChangeLang}
+          onNewArticle={handleNewArticle}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
+        />
+      </div>
+
+      <div className="relative z-10 flex-1 flex flex-col">
 
       {screen === 'input' && (
         <InputScreen
@@ -652,6 +659,7 @@ export default function App() {
           onStartNew={handleNewArticle}
         />
       )}
+      </div>
 
       <MobileBottomNav
         screen={screen}
