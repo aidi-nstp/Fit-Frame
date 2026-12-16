@@ -7,8 +7,6 @@ import { ReviewScreen } from './components/ReviewScreen';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import {
-  DEFAULT_SAMPLE_BODY,
-  DEFAULT_SAMPLE_TITLE,
   SEED_HISTORY_RECORDS,
   countWords,
   formatArticleToText,
@@ -99,8 +97,8 @@ export default function App() {
   });
 
   const [screen, setScreen] = useState<Screen>('input');
-  const [articleTitle, setArticleTitle] = useState<string>(DEFAULT_SAMPLE_TITLE);
-  const [articleText, setArticleText] = useState<string>(DEFAULT_SAMPLE_BODY);
+  const [articleTitle, setArticleTitle] = useState<string>('');
+  const [articleText, setArticleText] = useState<string>('');
   const [targetWords, setTargetWords] = useState<number>(500);
   const [customTargetValue, setCustomTargetValue] = useState<string>('');
   const [isFitting, setIsFitting] = useState<boolean>(false);
